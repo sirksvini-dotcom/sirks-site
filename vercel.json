@@ -1,0 +1,40 @@
+{
+  "framework": null,
+  "outputDirectory": "public",
+  "crons": [
+    {
+      "path": "/api/hub?action=cron",
+      "schedule": "0 9 * * *"
+    }
+  ],
+  "functions": {
+    "api/hub.js": {
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/sks",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/sks/",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sks",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ]
+}

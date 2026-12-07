@@ -1,0 +1,1 @@
+{"name":"sirks-hub","private":true,"type":"module","engines":{"node":"22.x"},"dependencies":{"pg":"^8.16.3"},"scripts":{"dev":"vercel dev"}}
