@@ -33,3 +33,12 @@ O repositório GitHub informado estava vazio; esta versão é entregue como ZIP 
 
 ## Validação
 Antes de receber leads reais, teste login, logout, acesso sem sessão, sincronização, cadastro e desbloqueio de recursos, edição e CSV. Não houve teste de conexão real ou deploy. Instagram, campanhas, verificação de contatos e upload binário ainda não estão implementados. Revise privacidade e controles de abuso antes de produção.
+
+
+## V18 — URLs amigáveis
+- Publicações existentes recebem um slug automaticamente no primeiro acesso ao catálogo; novos vídeos recebem um slug após a sincronização.
+- Exemplo: `https://sirks.com.br/br/guia-openbot`. O Studio permite editar e copiar o link.
+- URLs antigas com `/#video/ID` são convertidas no navegador. Slugs anteriores redirecionam para o atual.
+- As páginas de vídeo têm metadados SEO/Open Graph gerados no servidor, sem publicar valores de recursos protegidos.
+- A migração cria a tabela `sirks_video_slugs` automaticamente; mantenha `DATABASE_URL` e as outras variáveis existentes.
+- Para atualizar via Git, copie os arquivos do ZIP por cima dos arquivos da pasta do repositório existente, sem apagar `.git`, e execute `git add .`, `git commit -m "V18 - URLs amigaveis"`, `git push origin main`.
