@@ -24,9 +24,29 @@ function isFakeLocalNumber(local){return /^(\d)\1+$/.test(local)||'0123456789'.s
 function validBrazilPhone(raw){const d=normalizePhone(raw);if(d.length!==10&&d.length!==11)return false;if(!DDD_SET.has(Number(d.slice(0,2))))return false;const local=d.slice(2);if(d.length===11&&local[0]!=='9')return false;return !isFakeLocalNumber(local)}
 async function emailDomainExists(email){const domain=(email.split('@')[1]||'').toLowerCase();if(!domain||DISPOSABLE_DOMAINS.has(domain))return false;try{if((await dns.resolveMx(domain)).length)return true}catch{}try{await dns.resolve(domain);return true}catch{return false}}
 function hashCode(code,salt){return scryptSync(code,salt,64).toString('hex')}
+function verificationEmailHtml(code){
+  const digits=code.split('').map(d=>`<td style="width:40px;height:52px;background:#0d1320;border:1px solid #245ce8;border-radius:8px;font:600 26px 'Courier New',monospace;color:#c9f36b;text-align:center;vertical-align:middle;" align="center">${d}</td>`).join('<td style="width:8px"></td>');
+  return `<!doctype html><html><body style="margin:0;padding:32px 16px;background:#050505;font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" style="max-width:420px;margin:0 auto;background:#080b13;border:1px solid #16202f;border-radius:16px;overflow:hidden" cellpadding="0" cellspacing="0">
+<tr><td style="padding:28px 32px 8px;text-align:center">
+<div style="font:700 20px/1 Arial,sans-serif;color:#ffffff;letter-spacing:2px">SIRKS</div>
+</td></tr>
+<tr><td style="padding:12px 32px 4px;text-align:center">
+<p style="margin:0;color:#ffffff;font:600 17px/1.4 Arial,sans-serif">Confirme seu e-mail</p>
+<p style="margin:10px 0 0;color:#9aa4b2;font:14px/1.6 Arial,sans-serif">Use o código abaixo para liberar seus materiais. Ele expira em 10 minutos.</p>
+</td></tr>
+<tr><td style="padding:22px 32px">
+<table role="presentation" align="center" cellpadding="0" cellspacing="0"><tr>${digits}</tr></table>
+</td></tr>
+<tr><td style="padding:4px 32px 28px;text-align:center">
+<p style="margin:0;color:#5b6472;font:12px/1.6 Arial,sans-serif">Se você não pediu esse código, pode ignorar este e-mail.</p>
+</td></tr>
+</table>
+</body></html>`
+}
 async function sendVerificationEmail(email,code){
   if(!process.env.RESEND_API_KEY)throw Error('RESEND_API_KEY não configurada');
-  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.RESEND_FROM||'SIRKS <onboarding@resend.dev>',to:email,subject:'Seu código de confirmação SIRKS',html:`<p>Seu código de confirmação é <b>${code}</b>.</p><p>Ele expira em 10 minutos.</p>`}),signal:AbortSignal.timeout(12000)});
+  const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:process.env.RESEND_FROM||'SIRKS <onboarding@resend.dev>',to:email,subject:`${code} é seu código de confirmação SIRKS`,html:verificationEmailHtml(code),text:`Seu código de confirmação é ${code}. Ele expira em 10 minutos.`}),signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw Error('Falha ao enviar e-mail de confirmação ('+r.status+')')
 }
 async function issueVerification(email,pending,isResend){
