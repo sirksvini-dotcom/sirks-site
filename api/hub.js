@@ -58,7 +58,7 @@ async function issueVerification(email,pending,isResend){
     resends=CASE WHEN sirks_lead_verifications.resend_until<now() THEN 1 ELSE sirks_lead_verifications.resends+1 END,
     resend_until=CASE WHEN sirks_lead_verifications.resend_until<now() THEN now()+interval '10 minutes' ELSE sirks_lead_verifications.resend_until END
     RETURNING resends`,[email,hashCode(code,salt),salt,json])).rows[0];
-  if(row.resends>3){const e=Error('Muitos códigos solicitados. Aguarde alguns minutos e tente novamente.');e.status=429;throw e}
+  if(row.resends>6){const e=Error('Muitos códigos solicitados. Aguarde alguns minutos e tente novamente.');e.status=429;throw e}
   await sendVerificationEmail(email,code)
 }
 async function finalizeLead(email,pending){
